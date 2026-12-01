@@ -1,5 +1,6 @@
 import base64
 import json
+import os
 import re
 import urllib.request
 from collections import Counter
@@ -94,6 +95,7 @@ def main():
         raise SystemExit("TW_39 missing after filtering; refusing to write output")
 
     encoded = base64.b64encode("\n".join(final_lines).encode()).decode()
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
         handle.write(encoded + "\n")
     print(f"kept={len(final_lines)} regions={dict(counts)}")
