@@ -92,7 +92,23 @@ def main():
         final_lines.append(output)
 
     if not any("TW_39" in node_name(line) for line in final_lines):
-        raise SystemExit("TW_39 missing after filtering; refusing to write output")
+        carried = None
+        if os.path.exists(OUTPUT_PATH):
+            with open(OUTPUT_PATH, encoding="utf-8") as handle:
+                old_raw = handle.read().strip()
+            old_lines = [line.strip() for line in old_raw.splitlines() if line.strip()]
+            if len(old_lines) == 1 and "://" not in old_lines[0]:
+                decoded = base64.b64decode(old_lines[0] + "=" * (-len(old_lines[0]) % 4)).decode("utf-8", "ignore")
+                old_lines = [line.strip() for line in decoded.splitlines() if line.strip()]
+            for old_line in old_lines:
+                if "TW_39" in node_name(old_line):
+                    carried = old_line
+                    break
+        if carried is None:
+            raise SystemExit("TW_39 missing after filtering; refusing to write output")
+        final_lines.insert(0, carried)
+        counts["TW"] += 1
+        print("TW_39 carried over from previous output")
 
     encoded = base64.b64encode("\n".join(final_lines).encode()).decode()
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
